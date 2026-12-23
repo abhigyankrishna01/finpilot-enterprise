@@ -1,0 +1,17 @@
+TAX INVOICE
+Bytewell Systems Pvt Ltd
+Supplier GSTIN: 29AADCB6642H1ZK
+Buyer GSTIN: 29AAGCM4821P1ZW
+Invoice No: BW-2026-0834
+Invoice Date: 18-11-2026
+PO Number: PO-4104
+Place of Supply: 29
+IRN: 44be9d5e39796a1f6e5b1c6e6a7bc0da9b686ffe3625735cb8d6d501c7adc545
+# Description HSN Qty Rate GST Amount
+1 Laptop 14in 16GB 512GB 8471 25 62,000.00 18% 1,550,000.00
+Taxable Value: 1,550,000.00
+CGST: 139,500.00
+SGST: 139,500.00
+Total Payable: INR 1,829,000.00
+Bank A/c: 39187722014
+IFSC: SBIN0004052

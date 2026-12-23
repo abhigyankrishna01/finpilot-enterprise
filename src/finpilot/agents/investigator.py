@@ -225,7 +225,7 @@ def _with_playbook(
             evidence.append(f"Last bill on record: {bills[0]['number']} on {bills[0]['date']}")
 
     impact = max((f.impact_paise for f in active), default=0)
-    others = f" {len(active) - 1} more finding(s) need attention." if len(active) > 1 else ""
+    others = " See the other findings too." if len(active) > 1 else ""
     exposure = f" Amount at stake: {format_inr(impact)}." if impact else ""
     message = None
     # Never write to the address or number on a document we suspect is forged.

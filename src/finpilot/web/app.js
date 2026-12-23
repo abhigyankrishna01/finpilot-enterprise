@@ -199,7 +199,7 @@ async function overview() {
       stat("Median time to post", s.median_cycle_ms == null ? "None yet" : duration(s.median_cycle_ms))),
     h("div", { class: "split" },
       sheet("What the checks found", null, table([["Finding"], ["Invoices", true], ["Amount at stake", true]],
-        s.findings.map((f) => ({ cells: [words(f.code.toLowerCase()), f.count, rupees(f.impact)] })), "No findings yet.")),
+        s.findings.map((f) => ({ cells: [words(f.code.toLowerCase()), f.count, f.impact ? rupees(f.impact) : "Not an amount"] })), "No findings yet.")),
       sheet("Payables by age", null, table([["Overdue by"], ["Amount", true]],
         Object.entries(s.payables_ageing).map(([k, v]) => ({ cells: [k, rupees(v)] })), ""))),
     sheet("Vendors that need the most attention", null, table(
@@ -217,7 +217,7 @@ async function auditLog() {
       : `Chain broken at entry ${check.broken_at}. Someone changed the records outside FinPilot.`),
     h("br"),
     sheet("Latest entries", null, table([["No.", true], ["When"], ["Who"], ["What"], ["Detail"], ["Seal"]],
-      events.map((e) => ({ cells: [e.seq, when(e.at), e.actor, e.action, h("span", { class: "muted" }, brief(e.detail)), h("code", {}, e.hash.slice(0, 8))] })), "No entries yet.")),
+      events.map((e) => ({ cells: [e.seq, h("span", { class: "nowrap" }, when(e.at)), e.actor, e.action, h("span", { class: "muted wrap" }, brief(e.detail)), h("code", {}, e.hash.slice(0, 8))] })), "No entries yet.")),
   ];
 }
 
@@ -297,7 +297,7 @@ function corrections(run) {
 function trace(run) {
   return sheet("What happened", null, h("ol", { class: "trace" }, run.steps.map((s) => h("li", {},
     h("span", { class: `mark ${s.status === "ok" ? "" : "bad"}` }, s.status === "ok" ? "✓" : "!"),
-    h("div", {}, h("b", {}, s.step), " ", h("span", { class: "muted" }, s.agent, s.attempt > 1 ? `, attempt ${s.attempt}` : "", s.epoch > 1 ? `, check ${s.epoch}` : ""), h("p", {}, s.summary)),
+    h("div", {}, h("b", {}, s.step), " ", h("span", { class: "muted" }, s.agent === s.step ? "" : s.agent, s.attempt > 1 ? `, attempt ${s.attempt}` : "", s.epoch > 1 ? `, check ${s.epoch}` : ""), h("p", {}, s.summary)),
     h("span", { class: "muted num" }, duration(s.duration_ms)))),
     run.steps.length === 0 && h("li", {}, h("span"), "Waiting for a worker")));
 }
@@ -335,8 +335,8 @@ async function runPage(id) {
     run.status === "failed" && h("br"),
     decisionPanel(run),
     run.kind === "invoice"
-      ? h("div", { class: "split" }, h("div", {}, tieOut(run), investigation(run), corrections(run),
-        run.state.text && sheet("Document as received", run.title, h("div", { class: "body" }, h("pre", {}, run.state.text)))), h("div", {}, trace(run)))
+      ? [tieOut(run), h("div", { class: "split" }, h("div", {}, investigation(run), corrections(run),
+        run.state.text && sheet("Document as received", run.title, h("div", { class: "body" }, h("pre", {}, run.state.text)))), h("div", {}, trace(run)))]
       : [gstResult(run.state.gstr2b), bankResult(run.state), trace(run)],
   ];
 }

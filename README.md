@@ -1,5 +1,7 @@
 # FinPilot Enterprise
 
+[![CI](https://github.com/abhigyankrishna01/finpilot-enterprise/actions/workflows/ci.yml/badge.svg)](https://github.com/abhigyankrishna01/finpilot-enterprise/actions/workflows/ci.yml)
+
 An agent-driven finance operations platform for accounts payable. It reads invoices, matches them
 to purchase orders and goods receipts, checks GST, looks for duplicates and fraud, investigates
 what went wrong, and posts the bill to the ERP. When something needs judgement, it stops and asks
@@ -22,6 +24,8 @@ flowchart LR
   E --> ERP[(ERP)]
 ```
 
+![A freight invoice on hold: nine trips billed, six received](docs/images/invoice.png)
+
 ## Run it
 
 Python 3.11 or newer. No API key, database or Docker needed.
@@ -37,6 +41,12 @@ finpilot demo
 Open http://127.0.0.1:8000 and choose a demo user. The demo starts a sandbox ERP, sends eight
 invoices through the platform and runs both reconciliations. All companies are fictional.
 
+To run it as separate services (API, two workers, PostgreSQL and the sandbox ERP), use
+`docker compose up --build`. That setup starts empty: sign in as Asha and send in a file from
+[`samples/`](samples).
+
+![The decisions list for a controller](docs/images/decisions.png)
+
 ## What it does
 
 | Workflow | What happens |
@@ -46,6 +56,8 @@ invoices through the platform and runs both reconciliations. All companies are f
 | GSTR-2B reconciliation | Compares booked input tax credit with what vendors filed, and shows the credit at risk |
 
 ## Engineering decisions
+
+The reasoning, failure modes and trade-offs are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - **Durable workflows.** Each step commits its result, trace and audit events in one transaction.
   Workers hold time-limited leases, so a crashed worker's run is picked up from its last step.
@@ -96,6 +108,10 @@ install the `llm` extra. The LLM path is tested with scripted replies, not yet m
 pip install -e ".[dev]"
 pytest
 ```
+
+CI runs the suite on SQLite and PostgreSQL, then starts the Docker stack and sends an invoice
+through it. The tests cover worker crashes, lost ERP replies, concurrent workers, audit tampering,
+approval rules and a hostile model.
 
 ## Limits
 

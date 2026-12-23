@@ -18,7 +18,7 @@ def match_statement(ctx: StepContext) -> StepResult:
     review = [m for m in result.matches if m["review"]]
     return StepResult(
         summary=f"{len(result.matches)} matched, {len(review)} of them to confirm; "
-        f"{len(result.exceptions)} exception(s)",
+        f"{len(result.exceptions)} unexplained",
         state={"matches": result.matches, "exceptions": result.exceptions},
         amount=sum(m["amount"] for m in result.matches),
         audit=[("bank.matched", {"matches": len(result.matches),
@@ -31,13 +31,13 @@ def apply_certain(ctx: StepContext) -> StepResult:
     if certain:
         ctx.services.erp.apply_reconciliation(certain, ctx.key)
     result = StepResult(
-        summary=f"Applied {len(certain)} certain match(es)",
+        summary=f"Matches applied automatically: {len(certain)}",
         audit=[("bank.applied", {"transactions": [m["transaction_id"] for m in certain]})],
     )
     if review := [m for m in ctx.state["matches"] if m["review"]]:
         result.amount = sum(m["amount"] for m in review)
         result.wait = ApprovalRequest(
-            title=f"Confirm {len(review)} batch match(es) on the bank statement",
+            title="Confirm batch payments on the bank statement",
             mode="approve",
             role="approver",
             count=1,
@@ -59,7 +59,7 @@ def apply_reviewed(ctx: StepContext) -> StepResult:
         raise RuntimeError("these matches were not approved")
     ctx.services.erp.apply_reconciliation(review, ctx.key)
     return StepResult(
-        summary=f"Applied {len(review)} confirmed match(es)",
+        summary=f"Confirmed matches applied: {len(review)}",
         audit=[("bank.applied", {"transactions": [m["transaction_id"] for m in review]})],
     )
 

@@ -49,7 +49,8 @@ def _projection(ctx: StepContext, **values: Any):  # type: ignore[no-untyped-def
 
 
 def _describe(findings: list[Finding], clean: str) -> str:
-    return ", ".join(f.code for f in findings) if findings else clean
+    names = [f.code.replace("_", " ").capitalize() for f in findings]
+    return "Found: " + ", ".join(names) if names else clean
 
 
 def read(ctx: StepContext) -> StepResult:
@@ -106,7 +107,7 @@ def match_order(ctx: StepContext) -> StepResult:
         invoice, record["id"] if record else None, po, receipts, ctx.services.policy.matching
     )
     return StepResult(
-        summary=_describe(findings, f"{len(lines)} line(s) agree with the PO and receipts"),
+        summary=_describe(findings, "Every line agrees with the PO and receipts"),
         state={"bill_lines": lines, "purchase_order": po, "receipts": receipts},
         findings=ctx.services.policy.classify(findings),
     )
@@ -196,8 +197,9 @@ def route(ctx: StepContext) -> StepResult:
     policy, invoice = ctx.services.policy, _invoice(ctx)
     decision = decide(policy, ctx.findings(), invoice.total or 0)
     ROUTES.labels(decision.route).inc()
+    why = decision.reasons[0].split(": ", 1)[-1]
     result = StepResult(
-        summary=f"Route: {decision.route.replace('_', ' ')}. {decision.reasons[0]}",
+        summary=f"Route: {decision.route.replace('_', ' ')}. {why}",
         state={"decision": decision.model_dump(mode="json"), "bill": build_bill(ctx)},
         audit=[("invoice.routed", {**decision.model_dump(mode="json"), "policy": policy.version,
                                    "policy_hash": policy.fingerprint})],

@@ -1,0 +1,40 @@
+# API, two workers, PostgreSQL and the sandbox ERP. Demo credentials: do not deploy as is.
+x-finpilot: &finpilot
+  build: .
+  environment: &env
+    FINPILOT_DATABASE_URL: postgresql+psycopg://finpilot:finpilot@db:5432/finpilot
+    FINPILOT_ERP_BASE_URL: http://sandbox:8100
+    FINPILOT_ANTHROPIC_API_KEY: ${FINPILOT_ANTHROPIC_API_KEY:-}
+
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: finpilot, POSTGRES_PASSWORD: finpilot, POSTGRES_DB: finpilot }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finpilot"]
+      interval: 3s
+      retries: 20
+    volumes: ["db:/var/lib/postgresql/data"]
+
+  sandbox:
+    <<: *finpilot
+    command: ["finpilot", "sandbox", "--host", "0.0.0.0"]
+    volumes: ["sandbox:/app/var"]
+
+  api:
+    <<: *finpilot
+    environment: { <<: *env, FINPILOT_RUN_WORKER: "false" }
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy }, sandbox: { condition: service_started } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 3s
+      retries: 20
+
+  worker:
+    <<: *finpilot
+    command: ["finpilot", "worker"]
+    deploy: { replicas: 2 }
+    depends_on: { api: { condition: service_healthy } }
+
+volumes: { db: {}, sandbox: {} }

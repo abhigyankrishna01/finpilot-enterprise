@@ -33,3 +33,13 @@ jobs:
       - run: pytest --cov=finpilot
         env:
           FINPILOT_TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql+psycopg://postgres:test@localhost:5432/postgres' || '' }}
+
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Send an invoice through the running stack
+        run: python3 tests/stack_smoke.py
+      - if: failure()
+        run: docker compose logs

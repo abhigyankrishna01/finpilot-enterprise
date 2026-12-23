@@ -32,6 +32,8 @@ h2 { font-size: 1.05rem; font-weight: 650; }
 a { color: var(--green); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .muted { color: var(--faint); }
+.nowrap { white-space: nowrap; }
+.wrap { overflow-wrap: anywhere; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .shell { display: grid; grid-template-columns: 208px minmax(0, 1fr); min-height: 100vh; }
@@ -108,7 +110,7 @@ dl { margin: 0; }
 pre { margin: 0; font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 summary { cursor: pointer; font-weight: 600; }
-.meter { height: 8px; border-radius: 4px; background: var(--desk); min-width: 90px; }
+.meter { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--desk); min-width: 90px; }
 .meter i { display: block; height: 100%; border-radius: 4px; background: var(--green); }
 .empty { padding: 34px 18px; text-align: center; color: var(--faint); }
 

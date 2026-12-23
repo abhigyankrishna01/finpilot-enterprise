@@ -9,8 +9,10 @@ NAME = "vendor"
 
 
 def check(invoice: ExtractedInvoice, vendor: dict[str, Any] | None) -> list[Finding]:
-    def finding(code: str, message: str, **evidence: Any) -> Finding:
-        return Finding(code=code, agent=NAME, message=message, evidence=evidence)
+    def finding(code: str, message: str, impact: int = 0, **evidence: Any) -> Finding:
+        return Finding(
+            code=code, agent=NAME, message=message, impact_paise=impact, evidence=evidence
+        )
 
     if vendor is None:
         return [finding("VENDOR_UNKNOWN", f"No vendor has GSTIN {invoice.supplier_gstin}")]
@@ -28,6 +30,7 @@ def check(invoice: ExtractedInvoice, vendor: dict[str, Any] | None) -> list[Find
             finding(
                 "VENDOR_BANK_MISMATCH",
                 "Bank details differ from the vendor master; call the vendor on a known number",
+                impact=invoice.total or 0,
                 on_invoice=mask_account(printed), on_master=mask_account(known),
             )
         )  # fmt: skip

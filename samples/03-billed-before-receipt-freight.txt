@@ -1,0 +1,15 @@
+TAX INVOICE
+Nilgiri Logistics LLP
+Supplier GSTIN: 33AAJFN2208R1Z0
+Buyer GSTIN: 29AAGCM4821P1ZW
+Invoice No: NL/NOV/61
+Invoice Date: 17-11-2026
+PO Number: PO-4103
+Place of Supply: 29
+# Description HSN Qty Rate GST Amount
+1 Road freight Chennai to Bengaluru 9965 9 18,500.00 5% 166,500.00
+Taxable Value: 166,500.00
+IGST: 8,325.00
+Total Payable: INR 174,825.00
+Bank A/c: 918020045517
+IFSC: UTIB0000912

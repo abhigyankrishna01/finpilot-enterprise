@@ -1,0 +1,16 @@
+TAX INVOICE
+Sahyadri Office Interiors
+Supplier GSTIN: 29AAPFS5117Q1ZA
+Buyer GSTIN: 29AAGCM4821P1ZW
+Invoice No: SOI/472
+Invoice Date: 19-11-2026
+PO Number: PO-4105
+Place of Supply: 29
+# Description HSN Qty Rate GST Amount
+1 Ergonomic Task Chair 9403 10 7,800.00 18% 78,000.00
+Taxable Value: 78,000.00
+CGST: 7,020.00
+SGST: 7,020.00
+Total Payable: INR 92,040.00
+Bank A/c: 777705009182
+IFSC: YESB0000391

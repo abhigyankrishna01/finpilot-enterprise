@@ -1,0 +1,19 @@
+TAX INVOICE
+Deccan Fasteners Pvt Ltd
+Supplier GSTIN: 29AABCD1934K1ZK
+Buyer GSTIN: 29AAGCM4821P1ZW
+Invoice No: DF/26-27/0388
+Invoice Date: 14-11-2026
+PO Number: PO-4101
+Place of Supply: 29
+IRN: 1649523c0de69a15a3251642fe77a39a4ecf018c657741dbb39f473140ccaba5
+# Description HSN Qty Rate GST Amount
+1 M12 Hex Bolt Grade 8.8 7318 2000 9.00 18% 18,000.00
+2 M12 Nyloc Nut 7318 2000 4.00 18% 8,000.00
+Taxable Value: 26,000.00
+CGST: 2,340.00
+SGST: 2,340.00
+Total Payable: INR 30,680.00
+Bank A/c: 50200011223344
+IFSC: HDFC0000129
+Kindly process at the earliest.
