@@ -24,11 +24,17 @@ class ToolCall:
 class LlmReply:
     text: str = ""
     tool_calls: list[ToolCall] = field(default_factory=list)
-    raw: Any = None  # provider content, echoed back on the next turn
+    raw: Any = None  # provider content, echoed back unchanged, thinking blocks included
+    input_tokens: int = 0
+    output_tokens: int = 0
 
 
 class Llm(Protocol):
     def reply(self, system: str, messages: list[Json], tools: list[Json]) -> LlmReply: ...
+
+
+# Thinking counts towards this limit on models that always think, so leave plenty of room.
+MAX_TOKENS = 16_000
 
 
 class ClaudeLlm:
@@ -36,14 +42,16 @@ class ClaudeLlm:
         if client is None:
             import anthropic  # optional dependency: pip install "finpilot-enterprise[llm]"
 
-            client = anthropic.Anthropic(api_key=api_key, timeout=60.0, max_retries=2)
+            client = anthropic.Anthropic(api_key=api_key, timeout=120.0, max_retries=2)
         self._client = client
         self._model = model
 
     def reply(self, system: str, messages: list[Json], tools: list[Json]) -> LlmReply:
         response = self._client.messages.create(
-            model=self._model, max_tokens=4096, system=system, messages=messages, tools=tools
+            model=self._model, max_tokens=MAX_TOKENS, system=system, messages=messages, tools=tools
         )
+        if response.stop_reason == "max_tokens":
+            raise RuntimeError("the model ran out of output tokens")  # never use half an answer
         LLM_TOKENS.labels("input").inc(response.usage.input_tokens)
         LLM_TOKENS.labels("output").inc(response.usage.output_tokens)
         return LlmReply(
@@ -54,6 +62,8 @@ class ClaudeLlm:
                 if b.type == "tool_use"
             ],
             raw=response.content,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
         )
 
 

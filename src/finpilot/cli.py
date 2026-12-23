@@ -87,6 +87,12 @@ def _eval(args: argparse.Namespace) -> int:
     return run_eval(args.count, args.seeds, args.out)
 
 
+def _eval_layouts(args: argparse.Namespace) -> int:
+    from finpilot.evals.compare import main as compare
+
+    return compare(args.per_layout, args.seed, args.max_cost, args.out, args.offline_only)
+
+
 def _verify(_: argparse.Namespace) -> int:
     from finpilot import audit
     from finpilot.db import Database
@@ -149,6 +155,16 @@ def main() -> None:
     evaluate.add_argument("--seeds", type=int, nargs="+", default=[7])
     evaluate.add_argument("--out", default="")
     evaluate.set_defaults(run=_eval)
+
+    layouts = commands.add_parser(
+        "eval-layouts", help="compare the offline reader with Claude on hard layouts"
+    )
+    layouts.add_argument("--per-layout", type=int, default=12)
+    layouts.add_argument("--seed", type=int, default=2031)
+    layouts.add_argument("--max-cost", type=float, default=5.0, help="stop calling Claude, in USD")
+    layouts.add_argument("--offline-only", action="store_true")
+    layouts.add_argument("--out", default="")
+    layouts.set_defaults(run=_eval_layouts)
 
     commands.add_parser("verify-audit", help="check the audit hash chain").set_defaults(run=_verify)
 

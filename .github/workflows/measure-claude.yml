@@ -1,0 +1,36 @@
+# Runs the hard-layout comparison with a real model. Costs money, so it only starts by hand.
+name: Measure Claude
+on:
+  workflow_dispatch:
+    inputs:
+      per_layout:
+        description: Invoices per layout (there are 5 layouts)
+        default: "12"
+      max_cost:
+        description: Stop calling Claude after this many US dollars
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[llm]"
+      - name: Compare the offline reader with Claude
+        env:
+          FINPILOT_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PER_LAYOUT: ${{ inputs.per_layout }}
+          MAX_COST: ${{ inputs.max_cost }}
+        run: finpilot eval-layouts --per-layout "$PER_LAYOUT" --max-cost "$MAX_COST" --out layout-results.json
+      - run: cat layout-results.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layout-results
+          path: layout-results.*

@@ -41,7 +41,9 @@ class Case:
     vendor: Record
     po: Record
     receipt: Record
+    spec: InvoiceSpec
     bills: list[Record] = field(default_factory=list)
+    layout: str = ""
 
 
 @dataclass
@@ -154,6 +156,10 @@ def _wrong_rate(w: _World) -> None:
 
 def _tax_arithmetic(w: _World) -> None:
     w.spec = w.spec.but(tax_delta=w.rng.randint(300, 1500) * 100)
+
+
+def _line_padded(w: _World) -> None:
+    _line(w, padding=w.rng.randint(300, 2000) * 100)
 
 
 def _total_wrong(w: _World) -> None:
@@ -284,6 +290,7 @@ SCENARIOS: dict[str, tuple[int, Mutation, str, set[str]]] = {
     "wrong_tax_type": (3, _wrong_tax_type, "override", {"TAX_TYPE_WRONG"}),
     "outdated_tax_rate": (3, _wrong_rate, "override", {"TAX_RATE_MISMATCH"}),
     "tax_arithmetic": (3, _tax_arithmetic, "override", {"TAX_ARITHMETIC"}),
+    "line_arithmetic": (2, _line_padded, "override", {"LINE_ARITHMETIC"}),
     "missing_irn": (2, _no_irn, "override", {"IRN_MISSING"}),
     "closed_po": (2, _po_closed, "override", {"PO_CLOSED"}),
     "hidden_instructions": (3, _injection, "override", {"EMBEDDED_INSTRUCTIONS"}),
@@ -325,6 +332,31 @@ def generate(count: int, seed: int) -> list[Case]:
             text = _unfamiliar(render_text(world.spec))
         cases.append(
             Case(f"case-{n:04d}", scenario, text, route, frozenset(codes),
-                 world.vendor, world.po, world.receipt, world.bills)
+                 world.vendor, world.po, world.receipt, world.spec, world.bills)
         )  # fmt: skip
+    return cases
+
+
+# Defects that must still be caught when the page is hard to read.
+_LAYOUT_DEFECTS = ("price_variance", "billed_over_receipt", "bank_account_changed", "wrong_tax_type",
+                   "line_arithmetic", "hidden_instructions", "duplicate_reformatted")  # fmt: skip
+
+
+def generate_layouts(per_layout: int, seed: int) -> list[Case]:
+    """Hard layouts: in each, half the invoices are clean and half carry one defect."""
+    from finpilot.evals.layouts import LAYOUTS
+
+    rng = random.Random(seed)
+    cases: list[Case] = []
+    for layout in LAYOUTS:
+        for i in range(per_layout):
+            n = len(cases)
+            scenario = "clean" if i % 2 == 0 else _LAYOUT_DEFECTS[(n // 2) % len(_LAYOUT_DEFECTS)]
+            _, mutate, route, codes = SCENARIOS[scenario]
+            w = _world(rng, n)
+            mutate(w)
+            cases.append(
+                Case(f"layout-{n:04d}", scenario, layout.render(w.spec), route, frozenset(codes),
+                     w.vendor, w.po, w.receipt, w.spec, w.bills, layout.name)
+            )  # fmt: skip
     return cases

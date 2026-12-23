@@ -4,7 +4,7 @@ from datetime import date
 from typing import Any
 
 from finpilot import gst
-from finpilot.money import format_inr, percent_of
+from finpilot.money import format_inr, percent_of, round_paise
 from finpilot.schemas import ExtractedInvoice, Finding
 
 NAME = "tax"
@@ -33,6 +33,14 @@ def check(
 
     expected = 0
     for line in invoice.lines:
+        worth = round_paise(line.quantity * line.unit_price)
+        if abs(worth - line.taxable) > 100:
+            add(
+                "LINE_ARITHMETIC",
+                f"'{line.description}': {line.quantity} at {format_inr(line.unit_price)} is "
+                f"{format_inr(worth)}, but {format_inr(line.taxable)} is charged",
+                abs(worth - line.taxable),
+            )
         rate = gst.rate_for(line.hsn, on)
         if rate is None:
             add("HSN_UNKNOWN", f"No rate on file for HSN {line.hsn}")

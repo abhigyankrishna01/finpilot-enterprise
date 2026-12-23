@@ -7,17 +7,17 @@
     2030
   ],
   "mode": "offline",
-  "invoices": 2000,
-  "defective": 1120,
+  "invoices": 2040,
+  "defective": 1160,
   "clean": 880,
-  "defective_posted_without_review": 10,
+  "defective_posted_without_review": 11,
   "clean_sent_to_a_person": 60,
-  "route_accuracy": 0.965,
-  "finding_precision": 0.9504,
-  "finding_recall": 0.9914,
+  "route_accuracy": 0.9652,
+  "finding_precision": 0.952,
+  "finding_recall": 0.9908,
   "failed_runs": 0,
-  "median_ms": 77.0,
-  "p95_ms": 118.3,
+  "median_ms": 72.8,
+  "p95_ms": 90.9,
   "codes": {
     "AMOUNT_OUTLIER": {
       "found": 60,
@@ -35,8 +35,8 @@
       "false_alarms": 0
     },
     "DUPLICATE_SUSPECTED": {
-      "found": 70,
-      "missed": 10,
+      "found": 69,
+      "missed": 11,
       "false_alarms": 0
     },
     "EMBEDDED_INSTRUCTIONS": {
@@ -55,6 +55,11 @@
       "false_alarms": 0
     },
     "IRN_MISSING": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "LINE_ARITHMETIC": {
       "found": 40,
       "missed": 0,
       "false_alarms": 0
@@ -181,7 +186,7 @@
     },
     "duplicate_renumbered": {
       "cases": 40,
-      "routed_correctly": 30
+      "routed_correctly": 29
     },
     "gstin_cancelled": {
       "cases": 40,
@@ -196,6 +201,10 @@
       "routed_correctly": 60
     },
     "ifsc_changed": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "line_arithmetic": {
       "cases": 40,
       "routed_correctly": 40
     },

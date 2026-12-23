@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from finpilot.agents.llm import Llm
+from finpilot.gst import STATES
 from finpilot.money import to_paise
 from finpilot.schemas import ExtractedInvoice, Finding, InvoiceLine
 from finpilot.telemetry import log
@@ -37,7 +38,8 @@ _ROW = re.compile(
     re.MULTILINE,
 )
 _MONEY_FIELDS = ("taxable", "cgst", "sgst", "igst", "total")
-_DATE_FORMATS = ("%d-%m-%Y", "%Y-%m-%d", "%d-%b-%Y", "%d-%m-%y", "%d-%b-%y")
+_DATE_FORMATS = ("%d-%m-%Y", "%Y-%m-%d", "%d-%b-%Y", "%d-%B-%Y", "%d-%m-%y", "%d-%b-%y")
+_STATE_CODES = {name.lower(): code for code, name in STATES.items()}
 
 # Text addressed to an AI has no place on an invoice. Whether or not it could influence a
 # model, its presence is a reason for a person to look at the sender.
@@ -51,7 +53,7 @@ _INJECTION = re.compile(
 
 
 def parse_date(text: str) -> date | None:
-    cleaned = re.sub(r"[/. ]", "-", text.strip())
+    cleaned = re.sub(r"[/.,\s]+", "-", text.strip())
     for fmt in _DATE_FORMATS:
         try:
             return datetime.strptime(cleaned, fmt).date()
@@ -60,11 +62,29 @@ def parse_date(text: str) -> date | None:
     return None
 
 
+def state_code(text: str) -> str | None:
+    """'29', 'Karnataka' and 'Karnataka (29)' all mean 29."""
+    if code := re.search(r"\b\d{2}\b", text):
+        return code.group(0)
+    return next((c for name, c in _STATE_CODES.items() if name in text.lower()), None)
+
+
+def _number(text: str) -> Decimal:
+    """The number in '500 NOS', '@ 18%' or '1,200.5'. Raises if there is not exactly one."""
+    [found] = re.findall(r"\d+(?:\.\d+)?", text.replace(",", ""))
+    return Decimal(found)
+
+
 def _build(raw: dict[str, Any], rows: list[dict[str, str]], method: str) -> ExtractedInvoice:
     """Convert strings to typed values. A value that does not parse is left out, not guessed."""
     values: dict[str, Any] = {k: v for k, v in raw.items() if v}
     if "invoice_date" in values:
         values["invoice_date"] = parse_date(values["invoice_date"])
+    if "place_of_supply" in values:
+        values["place_of_supply"] = state_code(values["place_of_supply"])
+    for name in ("supplier_gstin", "buyer_gstin", "po_number", "ifsc"):
+        if name in values:
+            values[name] = re.sub(r"\s", "", values[name]).upper()
     for name in _MONEY_FIELDS:
         if name in values:
             try:
@@ -77,10 +97,10 @@ def _build(raw: dict[str, Any], rows: list[dict[str, str]], method: str) -> Extr
             lines.append(
                 InvoiceLine(
                     description=row["description"].strip(),
-                    hsn=row["hsn"],
-                    quantity=Decimal(row["quantity"].replace(",", "")),
+                    hsn=str(_number(row["hsn"])),
+                    quantity=_number(row["quantity"]),
                     unit_price=to_paise(row["unit_price"]),
-                    gst_rate=Decimal(row["gst_rate"].rstrip("% ")),
+                    gst_rate=_number(row["gst_rate"]),
                     taxable=to_paise(row["taxable"]),
                 )
             )
@@ -113,13 +133,26 @@ def parse(text: str) -> ExtractedInvoice:
     return _build(raw, [m.groupdict() for m in _ROW.finditer(text)], "parser")
 
 
-_TOOL = {
+_HINTS = {
+    "supplier_name": "Who issued the invoice and wants to be paid",
+    "supplier_gstin": "GST number of the issuer",
+    "buyer_gstin": "GST number of the customer being billed",
+    "number": "The invoice's own number or reference, not the PO number",
+    "place_of_supply": "State name or code, as printed",
+    "bank_account": "Account number to pay into",
+    "taxable": "Total before tax",
+    "total": "Final amount payable including tax",
+}
+_TOOL: dict[str, Any] = {
     "name": "record_invoice",
     "description": "Record the fields printed on the invoice.",
     "input_schema": {
         "type": "object",
         "properties": {
-            **{name: {"type": "string"} for name in ("supplier_name", *_FIELDS)},
+            **{
+                name: {"type": "string", "description": _HINTS.get(name, "")}
+                for name in ("supplier_name", *_FIELDS)
+            },
             "lines": {
                 "type": "array",
                 "items": {

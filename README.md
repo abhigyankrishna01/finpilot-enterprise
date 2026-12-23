@@ -79,28 +79,45 @@ The reasoning, failure modes and trade-offs are in [docs/ARCHITECTURE.md](docs/A
 ## Measured results
 
 `finpilot eval` runs labelled synthetic invoices through the whole platform. These figures are for
-2,000 invoices over five random seeds that were not used while tuning the rules
+2,040 invoices over five random seeds, none of them used to tune the rules
 ([full results](docs/eval-results.json)).
 
 | Measure | Result |
 | --- | --- |
 | Invoices routed correctly | 96.5% |
-| Finding precision / recall | 95.0% / 99.1% |
-| Defective invoices posted without review | 10 of 1,120 |
+| Finding precision / recall | 95.2% / 99.1% |
+| Defective invoices posted without review | 11 of 1,160 |
 | Clean invoices sent to a person | 60 of 880 |
-| Median time per invoice, offline mode | 77 ms |
+| Median time per invoice, offline mode | 73 ms |
 
-All ten misses are the same case: an invoice resent more than 14 days later under a completely new
+All eleven misses are the same case: an invoice resent more than 14 days later under a completely new
 number. Widening the window would catch them, and would also stop legitimate repeat bills. All 60
 delays are layouts the offline parser has never seen, which go to a person rather than being guessed.
 The data is synthetic and written by the same author as the rules, so expect lower figures on real
 invoices.
 
+### Hard layouts: what does the LLM add?
+
+`finpilot eval-layouts` runs one set of invoices twice, with the offline reader and with Claude. It
+uses five layouts the parser was not written for, from values printed under their labels to a plain
+letter. Half the invoices carry a defect.
+
+| 60 invoices | Offline reader |
+| --- | --- |
+| Routed correctly | 0 |
+| Defective invoices posted without review | 0 |
+
+The offline reader fails here by design, and it fails safe: every invoice goes to a person. The
+Claude column has not been measured yet. To run it, add a repository secret named
+`ANTHROPIC_API_KEY` and start the *Measure Claude* workflow, or run it locally with
+`FINPILOT_ANTHROPIC_API_KEY` set. It reports accuracy, tokens and cost, and stops at a spending limit.
+
 ## Stack
 
 Python, FastAPI, SQLAlchemy (SQLite or PostgreSQL), Pydantic, Prometheus metrics, and a plain
 JavaScript console with no build step. Claude is optional: set `FINPILOT_ANTHROPIC_API_KEY` and
-install the `llm` extra. The LLM path is tested with scripted replies, not yet measured with a live model.
+install the `llm` extra. The LLM path is tested with scripted replies and with
+the real SDK against a fake server, not yet with a live model.
 
 ## Tests
 

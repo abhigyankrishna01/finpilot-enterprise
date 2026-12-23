@@ -12,15 +12,18 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from finpilot.agents.llm import Llm, make_llm
 from finpilot.config import Settings, get_settings
 from finpilot.evals.scenarios import Case, generate
 from finpilot.models import WorkflowRun
 from finpilot.platform import Platform
 from finpilot.sandbox.app import create_sandbox
+from finpilot.sandbox.documents import InvoiceSpec
 from finpilot.sandbox.server import ThreadedServer
+from finpilot.schemas import ExtractedInvoice
 
 
-def run_cases(cases: list[Case], llm_key: str = "") -> list[dict[str, Any]]:
+def run_cases(cases: list[Case], llm: Llm | None = None) -> list[dict[str, Any]]:
     sandbox = create_sandbox()
     store = sandbox.state.store
     results = []
@@ -30,9 +33,10 @@ def run_cases(cases: list[Case], llm_key: str = "") -> list[dict[str, Any]]:
                 database_url=f"sqlite:///{folder}/eval.db",
                 erp_base_url=server.url,
                 erp_api_key="sandbox-key",
-                anthropic_api_key=llm_key,
+                anthropic_api_key="",
             )
         )
+        platform.services.llm = llm
         for case in cases:
             store.put("vendors", case.vendor)
             store.put("purchase_orders", case.po)
@@ -50,7 +54,12 @@ def run_cases(cases: list[Case], llm_key: str = "") -> list[dict[str, Any]]:
                 run = session.get(WorkflowRun, sent.run_id)
                 assert run is not None
                 groups = run.state.get("findings", {}).values()
+                invoice = ExtractedInvoice.model_validate(run.state.get("invoice") or {})
+                note = run.state.get("investigation") or {}
                 results.append({
+                    "layout": case.layout, "read_by": invoice.method,
+                    "investigated_by": note.get("method"),
+                    "fields": fields_read(case.spec, invoice),
                     "name": case.name, "scenario": case.scenario, "ms": elapsed,
                     "status": run.status, "error": run.error,
                     "route": (run.state.get("decision") or {}).get("route", "none"),
@@ -59,6 +68,23 @@ def run_cases(cases: list[Case], llm_key: str = "") -> list[dict[str, Any]]:
                 })  # fmt: skip
         platform.db.engine.dispose()
     return results
+
+
+def fields_read(spec: InvoiceSpec, got: ExtractedInvoice) -> dict[str, bool]:
+    """Compare every field that matters with what was really on the page."""
+    printed = [(ln.hsn, ln.quantity, ln.unit_price, ln.gst_rate, ln.taxable) for ln in spec.lines]
+    read = [(ln.hsn, ln.quantity, ln.unit_price, ln.gst_rate, ln.taxable) for ln in got.lines]
+    return {
+        "supplier GSTIN": got.supplier_gstin == spec.supplier_gstin,
+        "buyer GSTIN": got.buyer_gstin == spec.buyer_gstin,
+        "invoice number": got.number == spec.number,
+        "invoice date": got.invoice_date == spec.invoice_date,
+        "PO number": got.po_number == spec.po_number,
+        "bank account": got.bank_account == spec.bank_account,
+        "total": got.total == spec.total,
+        "tax": got.cgst + got.sgst + got.igst == spec.tax,
+        "line items": read == printed,
+    }
 
 
 def score(results: list[dict[str, Any]]) -> dict[str, Any]:
@@ -105,9 +131,9 @@ def score(results: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def main(count: int, seeds: list[int], out: str) -> int:
-    key = get_settings().anthropic_api_key
-    results = [r for seed in seeds for r in run_cases(generate(count, seed), key)]
-    report = {"seeds": seeds, "mode": "llm" if key else "offline", **score(results)}
+    llm = make_llm(get_settings())
+    results = [r for seed in seeds for r in run_cases(generate(count, seed), llm)]
+    report = {"seeds": seeds, "mode": "llm" if llm else "offline", **score(results)}
     for name, value in report.items():
         if not isinstance(value, dict):
             print(f"{name.replace('_', ' '):34} {value}")

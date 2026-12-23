@@ -16,10 +16,11 @@ class Line:
     quantity: Decimal
     unit_price: int  # paise
     gst_rate: Decimal
+    padding: int = 0  # paise added to the line amount, to seed a line that does not multiply out
 
     @property
     def taxable(self) -> int:
-        return round_paise(self.quantity * self.unit_price)
+        return round_paise(self.quantity * self.unit_price) + self.padding
 
 
 @dataclass(frozen=True)
@@ -61,21 +62,24 @@ def _amount(paise: int) -> str:
     return f"{paise // 100:,}.{paise % 100:02d}"
 
 
-def render_text(spec: InvoiceSpec) -> str:
+def taxes(spec: InvoiceSpec) -> list[tuple[str, int]]:
     inter = is_interstate(spec.supplier_gstin, spec.place_of_supply)
     if spec.tax_type:
         inter = spec.tax_type == "inter"
+    half = spec.tax // 2
+    return [("IGST", spec.tax)] if inter else [("CGST", half), ("SGST", spec.tax - half)]
+
+
+def irn(spec: InvoiceSpec) -> str:
+    return hashlib.sha256(f"{spec.supplier_gstin}{spec.number}".encode()).hexdigest()
+
+
+def render_text(spec: InvoiceSpec) -> str:
     rows = [
         f"{i} {ln.description} {ln.hsn} {ln.quantity} {_amount(ln.unit_price)} "
         f"{ln.gst_rate}% {_amount(ln.taxable)}"
         for i, ln in enumerate(spec.lines, 1)
     ]
-    if inter:
-        taxes = [f"IGST: {_amount(spec.tax)}"]
-    else:
-        half = spec.tax // 2
-        taxes = [f"CGST: {_amount(half)}", f"SGST: {_amount(spec.tax - half)}"]
-    irn = hashlib.sha256(f"{spec.supplier_gstin}{spec.number}".encode()).hexdigest()
     parts = [
         "TAX INVOICE",
         spec.supplier_name,
@@ -85,11 +89,11 @@ def render_text(spec: InvoiceSpec) -> str:
         f"Invoice Date: {spec.invoice_date:%d-%m-%Y}",
         f"PO Number: {spec.po_number}" if spec.po_number else "",
         f"Place of Supply: {spec.place_of_supply}",
-        f"IRN: {irn}" if spec.with_irn else "",
+        f"IRN: {irn(spec)}" if spec.with_irn else "",
         "# Description HSN Qty Rate GST Amount",
         *rows,
         f"Taxable Value: {_amount(spec.taxable)}",
-        *taxes,
+        *[f"{name}: {_amount(value)}" for name, value in taxes(spec)],
         f"Total Payable: INR {_amount(spec.total)}",
         f"Bank A/c: {spec.bank_account}",
         f"IFSC: {spec.ifsc}",

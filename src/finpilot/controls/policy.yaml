@@ -53,6 +53,7 @@ dispositions:
   TAX_TYPE_WRONG: hold
   TAX_RATE_MISMATCH: hold
   TAX_ARITHMETIC: hold
+  LINE_ARITHMETIC: hold
   TOTAL_MISMATCH: fix
   HSN_UNKNOWN: review
   IRN_MISSING: hold

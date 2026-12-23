@@ -182,6 +182,7 @@ _ACTIONS: dict[str, tuple[str, Action]] = {
     "TAX_TYPE_WRONG": ("The place of supply was applied wrongly", "request_correction"),
     "TAX_RATE_MISMATCH": ("The vendor used a rate not in force on that date", "request_correction"),
     "TAX_ARITHMETIC": ("Tax was calculated wrongly", "request_correction"),
+    "LINE_ARITHMETIC": ("A line amount is not quantity times price", "request_correction"),
     "TOTAL_MISMATCH": ("The invoice does not add up", "request_correction"),
     "IRN_MISSING": ("The e-invoice was not registered", "request_correction"),
     "FUTURE_DATED": ("The invoice was dated in advance", "request_correction"),

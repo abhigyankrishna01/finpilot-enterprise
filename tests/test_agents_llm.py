@@ -116,9 +116,55 @@ def test_claude_adapter_translates_requests_and_replies():
         sent.update(kwargs)
         block = SimpleNamespace(type="tool_use", id="x", name="get_vendor", input={"gstin": "G"})
         usage = SimpleNamespace(input_tokens=10, output_tokens=5)
-        return SimpleNamespace(content=[block], usage=usage)
+        return SimpleNamespace(content=[block], usage=usage, stop_reason="tool_use")
 
     client = SimpleNamespace(messages=SimpleNamespace(create=create))
     reply = ClaudeLlm("key", "some-model", client).reply("sys", [{"role": "user"}], [{"name": "t"}])
     assert reply.tool_calls == [ToolCall("x", "get_vendor", {"gstin": "G"})]
     assert (sent["model"], sent["system"]) == ("some-model", "sys")
+
+
+def test_the_real_sdk_completes_a_tool_loop(world):
+    """The real Anthropic client against a local fake of the Messages API."""
+    import json
+
+    import anthropic
+    from fastapi import FastAPI, Request
+
+    from finpilot.sandbox.server import ThreadedServer
+
+    bodies = []
+    thinking = {"type": "thinking", "thinking": "Check the PO.", "signature": "sig"}
+    arguments = verdict().tool_calls[0].arguments
+    turns = [
+        ("get_purchase_order", {"po_number": "PO-4102"}),
+        ("submit_investigation", arguments),
+    ]
+    fake = FastAPI()
+
+    @fake.post("/v1/messages")
+    async def messages(request: Request):
+        bodies.append(json.loads(await request.body()))
+        name, args = turns[len(bodies) - 1]
+        call_block = {"type": "tool_use", "id": f"toolu_{name}", "name": name, "input": args}
+        usage = {"input_tokens": 9, "output_tokens": 9}
+        return {"id": "msg_1", "type": "message", "role": "assistant", "model": "m",
+                "content": [thinking, call_block], "stop_reason": "tool_use",
+                "stop_sequence": None, "usage": usage}  # fmt: skip
+
+    with ThreadedServer(fake) as server:
+        client = anthropic.Anthropic(api_key="test", base_url=server.url, max_retries=0)
+        world.platform.services.llm = ClaudeLlm("test", "m", client)
+        note = world.run(world.send(STEEL)).state["investigation"]
+    assert note["method"] == "llm"
+    # Thinking must go back unchanged, and every call needs its result straight after it.
+    _, assistant, result = bodies[1]["messages"]
+    assert assistant["content"][0] == thinking
+    assert result["content"][0]["tool_use_id"] == assistant["content"][1]["id"]
+
+
+def test_a_truncated_answer_is_not_used():
+    response = SimpleNamespace(stop_reason="max_tokens", content=[], usage=None)
+    client = SimpleNamespace(messages=SimpleNamespace(create=lambda **_: response))
+    with pytest.raises(RuntimeError):
+        ClaudeLlm("key", "m", client).reply("", [], [])
