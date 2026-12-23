@@ -1,0 +1,64 @@
+# Business rules live here, not in prompts and not in code.
+# The version and a hash of this file are written to the audit trail with every decision.
+version: "2026.12"
+
+matching:
+  price_tolerance_pct: 2        # unit price above PO by more than this is a variance
+  price_tolerance_amount: 500   # rupees per line; the stricter of the two applies
+  line_match_threshold: 0.55
+  rounding_amount: 1            # rupees
+
+anomaly:
+  min_history: 8                # bills needed before outlier checks run
+  outlier_score: 3.5            # modified z-score
+  split_window_days: 7
+  duplicate_window_days: 45
+  same_po_window_days: 14       # same PO and same amount this close together is suspicious
+
+extraction:
+  min_confidence: 0.85
+
+approvals:
+  auto_post_limit: 100000       # rupees; clean invoices up to this post without a person
+  sla_hours: 24
+  override_comment_min_chars: 15
+  tiers:                        # first tier whose limit covers the amount
+    - { up_to: 500000, role: approver, count: 1 }
+    - { up_to: 2500000, role: controller, count: 1 }
+    - { up_to: null, role: controller, count: 2 }
+
+# info < review < hold < fix < reject. See docs/ARCHITECTURE.md.
+dispositions:
+  # intake
+  LOW_CONFIDENCE: review
+  EXTRACTION_INCOMPLETE: fix
+  EMBEDDED_INSTRUCTIONS: hold
+  # vendor
+  VENDOR_UNKNOWN: fix
+  VENDOR_BLOCKED: fix
+  VENDOR_GSTIN_CANCELLED: fix
+  VENDOR_BANK_MISMATCH: hold
+  # purchase order and receipt
+  PO_MISSING: hold
+  PO_NOT_FOUND: fix
+  PO_CLOSED: hold
+  PO_VENDOR_MISMATCH: fix
+  LINE_NOT_ON_PO: hold
+  PRICE_VARIANCE: review
+  QTY_EXCEEDS_RECEIPT: hold
+  QTY_EXCEEDS_ORDER: hold
+  # tax
+  GSTIN_INVALID: fix
+  BUYER_GSTIN_MISMATCH: fix
+  TAX_TYPE_WRONG: hold
+  TAX_RATE_MISMATCH: hold
+  TAX_ARITHMETIC: hold
+  TOTAL_MISMATCH: fix
+  HSN_UNKNOWN: review
+  IRN_MISSING: hold
+  FUTURE_DATED: hold
+  # anomaly
+  DUPLICATE_EXACT: reject
+  DUPLICATE_SUSPECTED: hold
+  AMOUNT_OUTLIER: review
+  SPLIT_SUSPECTED: review

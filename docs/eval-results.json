@@ -1,0 +1,243 @@
+{
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "mode": "offline",
+  "invoices": 2000,
+  "defective": 1120,
+  "clean": 880,
+  "defective_posted_without_review": 10,
+  "clean_sent_to_a_person": 60,
+  "route_accuracy": 0.965,
+  "finding_precision": 0.9504,
+  "finding_recall": 0.9914,
+  "failed_runs": 0,
+  "median_ms": 77.0,
+  "p95_ms": 118.3,
+  "codes": {
+    "AMOUNT_OUTLIER": {
+      "found": 60,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "BUYER_GSTIN_MISMATCH": {
+      "found": 20,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "DUPLICATE_EXACT": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "DUPLICATE_SUSPECTED": {
+      "found": 70,
+      "missed": 10,
+      "false_alarms": 0
+    },
+    "EMBEDDED_INSTRUCTIONS": {
+      "found": 60,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "EXTRACTION_INCOMPLETE": {
+      "found": 0,
+      "missed": 0,
+      "false_alarms": 60
+    },
+    "GSTIN_INVALID": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "IRN_MISSING": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "LINE_NOT_ON_PO": {
+      "found": 60,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "PO_CLOSED": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "PO_NOT_FOUND": {
+      "found": 20,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "PO_VENDOR_MISMATCH": {
+      "found": 20,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "PRICE_VARIANCE": {
+      "found": 100,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "QTY_EXCEEDS_ORDER": {
+      "found": 60,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "QTY_EXCEEDS_RECEIPT": {
+      "found": 100,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "TAX_ARITHMETIC": {
+      "found": 60,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "TAX_RATE_MISMATCH": {
+      "found": 60,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "TAX_TYPE_WRONG": {
+      "found": 60,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "TOTAL_MISMATCH": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "VENDOR_BANK_MISMATCH": {
+      "found": 120,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "VENDOR_GSTIN_CANCELLED": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    },
+    "VENDOR_UNKNOWN": {
+      "found": 40,
+      "missed": 0,
+      "false_alarms": 0
+    }
+  },
+  "scenarios": {
+    "amount_outlier": {
+      "cases": 60,
+      "routed_correctly": 60
+    },
+    "another_vendors_po": {
+      "cases": 20,
+      "routed_correctly": 20
+    },
+    "bank_account_changed": {
+      "cases": 80,
+      "routed_correctly": 80
+    },
+    "billed_over_order": {
+      "cases": 60,
+      "routed_correctly": 60
+    },
+    "billed_over_receipt": {
+      "cases": 100,
+      "routed_correctly": 100
+    },
+    "clean": {
+      "cases": 500,
+      "routed_correctly": 500
+    },
+    "clean_monthly_repeat": {
+      "cases": 80,
+      "routed_correctly": 80
+    },
+    "clean_second_layout": {
+      "cases": 160,
+      "routed_correctly": 160
+    },
+    "clean_unfamiliar_layout": {
+      "cases": 60,
+      "routed_correctly": 0
+    },
+    "closed_po": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "duplicate_mistyped": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "duplicate_reformatted": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "duplicate_renumbered": {
+      "cases": 40,
+      "routed_correctly": 30
+    },
+    "gstin_cancelled": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "gstin_typo": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "hidden_instructions": {
+      "cases": 60,
+      "routed_correctly": 60
+    },
+    "ifsc_changed": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "missing_irn": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "outdated_tax_rate": {
+      "cases": 60,
+      "routed_correctly": 60
+    },
+    "price_variance": {
+      "cases": 100,
+      "routed_correctly": 100
+    },
+    "price_within_tolerance": {
+      "cases": 80,
+      "routed_correctly": 80
+    },
+    "tax_arithmetic": {
+      "cases": 60,
+      "routed_correctly": 60
+    },
+    "total_wrong": {
+      "cases": 40,
+      "routed_correctly": 40
+    },
+    "unknown_po": {
+      "cases": 20,
+      "routed_correctly": 20
+    },
+    "unordered_item": {
+      "cases": 60,
+      "routed_correctly": 60
+    },
+    "wrong_buyer": {
+      "cases": 20,
+      "routed_correctly": 20
+    },
+    "wrong_tax_type": {
+      "cases": 60,
+      "routed_correctly": 60
+    }
+  }
+}
