@@ -20,6 +20,11 @@ test("a question the library does not cover gets no answer", async () => {
   assert.equal((await answer("wifi?", { ...result, hits: [], closest: null }, null)).found, false);
 });
 
+test("Claude, not the similarity cutoff, decides when it is available", async () => {
+  const written = { found: true, statements: [{ text: "Yes.", clauseId: "V001/3.2" }], writtenBy: "ai" as const };
+  assert.deepEqual(await answer("late?", { ...result, closest: 0.1 }, { write: async () => written }), written);
+});
+
 test("a checked answer is accepted", () => {
   const reply = verified({ found: true, statements: [good] }, "late?", [clause]);
   assert.deepEqual(reply?.statements, [{ text: good.text, clauseId: "V001/3.2" }]);

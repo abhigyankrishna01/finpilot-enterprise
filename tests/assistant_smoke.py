@@ -17,5 +17,5 @@ token = post("/login", {"username": "asha", "password": "finpilot-demo"})["token
 question = {"question": "Is Nilgiri allowed to outsource a shipment to a different haulier?"}
 reply = post("/ask", question, Authorization=f"Bearer {token}")
 print(reply["method"], reply["statements"], [s["id"] for s in reply["sources"]])
-assert reply["method"] == "hybrid"
+assert reply["method"] == "vector"
 assert reply["statements"] and "V003/6.1" in [s["id"] for s in reply["sources"]]

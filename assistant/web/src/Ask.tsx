@@ -7,14 +7,14 @@ const EXAMPLES = [
   "A Coromandel email says to pay into a new account from now on. What should happen?",
 ];
 const METHOD_NAMES: Record<Method, string> = {
-  hybrid: "Words and meaning", keyword: "Words only", vector: "Meaning only",
+  vector: "Meaning", hybrid: "Meaning and words", keyword: "Words",
 };
 
 export function Ask() {
   const [documents, setDocuments] = useState<DocumentInfo[]>([]);
   const [question, setQuestion] = useState("");
   const [scope, setScope] = useState("");
-  const [method, setMethod] = useState<Method>("hybrid");
+  const [method, setMethod] = useState<Method>("vector");
   const [reply, setReply] = useState<Reply | null>(null);
   const [asked, setAsked] = useState("");
   const [open, setOpen] = useState<LibraryDocument | null>(null);
@@ -110,8 +110,13 @@ export function Ask() {
               <p key={s.clauseId + s.text} className="statement">
                 {s.text}{" "}
                 <Cite id={s.clauseId} active={marked === s.clauseId} onOpen={show} />
+                <span className="muted small"> {reply.sources.find((c) => c.id === s.clauseId)?.documentTitle}</span>
               </p>
-            )) : <p className="statement">Nothing in the library answers this. Try other words, or ask the contract owner.</p>}
+            )) : (
+              <p className="statement">
+                {reply.writtenBy === "ai" ? "The library does not answer this." : "No clause is a clear match. The closest ones are below."}
+              </p>
+            )}
             {reply.found && <p className="muted small">
               {reply.writtenBy === "ai"
                 ? "Written by AI. Each citation was checked against the clause."
@@ -147,7 +152,9 @@ function Page({ document, marked }: { document: LibraryDocument | null; marked: 
   const target = useRef<HTMLElement>(null);
   useEffect(() => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    const [clause, page] = [target.current, target.current?.parentElement];
+    // Scroll the contract, not the window, so the question stays where it is.
+    if (clause && page) page.scrollTo({ top: clause.offsetTop - 60, behavior: calm ? "auto" : "smooth" });
   }, [marked, document]);
 
   if (!document) return <aside className="page empty"><p>The cited clause opens here, in its contract.</p></aside>;

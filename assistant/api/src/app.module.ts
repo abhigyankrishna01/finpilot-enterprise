@@ -15,7 +15,7 @@ import { METHODS } from "./search/search.js";
 const Ask = z.object({
   question: z.string().trim().min(3, "Ask a question first").max(500, "Keep the question under 500 characters"),
   documentId: z.string().max(20).optional(),
-  method: z.enum(METHODS).default("hybrid"),
+  method: z.enum(METHODS).default("vector"), // the best of the three in library/results.json
 });
 const Login = z.object({ username: z.string().max(64), password: z.string().max(200) });
 

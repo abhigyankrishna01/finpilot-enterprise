@@ -18,7 +18,11 @@ export interface Writer {
   write(question: string, clauses: Clause[]): Promise<Answer | null>;
 }
 
-/** Below this similarity nothing in the library is about the question. Set in advance, not tuned. */
+/**
+ * Without a model to judge, a best match below this similarity is shown as "no clear match". Set
+ * before measuring, and it measures poorly (see the README), so it never hides the clauses and it
+ * is not used when Claude can read them and decide.
+ */
 export const MIN_SIMILARITY = 0.35;
 
 const NOT_FOUND: Answer = { found: false, statements: [], writtenBy: "clause" };
@@ -29,12 +33,14 @@ export async function answer(
   writer: Writer | null,
 ): Promise<Answer> {
   const [best] = result.hits;
-  if (!best || (result.closest !== null && result.closest < MIN_SIMILARITY)) return NOT_FOUND;
+  if (!best) return NOT_FOUND;
   const written = await writer?.write(question, result.hits.map((h) => h.clause)).catch((error) => {
     console.error(JSON.stringify({ msg: "writer failed, quoting the clause", error: String(error) }));
     return null;
   });
-  return written ?? {
+  if (written) return written;
+  if (result.closest !== null && result.closest < MIN_SIMILARITY) return NOT_FOUND;
+  return {
     found: true,
     statements: [{ text: best.clause.text, clauseId: best.clause.id }],
     writtenBy: "clause",

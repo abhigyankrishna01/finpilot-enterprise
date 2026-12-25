@@ -79,7 +79,7 @@ meter { width: 84px; height: 14px; }
 
 @media (max-width: 820px) {
   .desk { grid-template-columns: minmax(0, 1fr); }
-  .page { position: static; max-height: 70vh; }
+  .page { position: relative; max-height: 70vh; }
   .row { grid-template-columns: 1fr 1fr; }
   .row .main { grid-column: 1 / -1; }
 }

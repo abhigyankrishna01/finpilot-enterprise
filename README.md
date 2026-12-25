@@ -41,7 +41,8 @@ finpilot demo
 Open http://127.0.0.1:8000 and choose a demo user. The demo starts a sandbox ERP, sends eight
 invoices through the platform and runs both reconciliations. All companies are fictional.
 
-To run it as separate services (API, two workers, PostgreSQL and the sandbox ERP), use
+To run it as separate services (API, two workers, PostgreSQL, the sandbox ERP and the
+contract assistant), use
 `docker compose up --build`. That setup starts empty: sign in as Asha and send in a file from
 [`samples/`](samples).
 
@@ -53,6 +54,7 @@ To run it as separate services (API, two workers, PostgreSQL and the sandbox ERP
 | --- | --- |
 | Invoice to payment | Three-way match, GST recomputation, vendor and bank detail checks, duplicate and outlier detection, policy routing, posting, payment scheduling |
 | Bank reconciliation | Matches by bank reference, then by amount, date and name, then by batch total. Batch matches wait for a person. Flags possible double payments |
+| Contract questions | A [separate service](assistant/README.md) (NestJS and React) answers questions about vendor contracts and policies, and cites the clause |
 | GSTR-2B reconciliation | Compares booked input tax credit with what vendors filed, and shows the credit at risk |
 
 ## Engineering decisions
@@ -112,10 +114,23 @@ Claude column has not been measured yet. To run it, add a repository secret name
 `ANTHROPIC_API_KEY` and start the *Measure Claude* workflow, or run it locally with
 `FINPILOT_ANTHROPIC_API_KEY` set. It reports accuracy, tokens and cost, and stops at a spending limit.
 
+### Contract search
+
+50 questions over 105 contract and policy clauses, written before any method was run:
+
+| Right clause found | First | In the top 5 |
+| --- | --- | --- |
+| Keyword (BM25) | 26 | 33 |
+| Vector | 31 | 46 |
+| Hybrid | 29 | 43 |
+
+Hybrid did not win, and [the assistant's README](assistant/README.md) explains why.
+
 ## Stack
 
 Python, FastAPI, SQLAlchemy (SQLite or PostgreSQL), Pydantic, Prometheus metrics, and a plain
-JavaScript console with no build step. Claude is optional: set `FINPILOT_ANTHROPIC_API_KEY` and
+JavaScript console with no build step. The contract assistant is TypeScript: NestJS, React, BM25 and
+local MiniLM embeddings. Claude is optional: set `FINPILOT_ANTHROPIC_API_KEY` and
 install the `llm` extra. The LLM path is tested with scripted replies and with
 the real SDK against a fake server, not yet with a live model.
 
@@ -126,8 +141,8 @@ pip install -e ".[dev]"
 pytest
 ```
 
-CI runs the suite on SQLite and PostgreSQL, then starts the Docker stack and sends an invoice
-through it. The tests cover worker crashes, lost ERP replies, concurrent workers, audit tampering,
+CI runs the suite on SQLite and PostgreSQL, measures contract search, then starts the Docker stack,
+sends an invoice through it and asks the assistant a question. The tests cover worker crashes, lost ERP replies, concurrent workers, audit tampering,
 approval rules and a hostile model.
 
 ## Limits
