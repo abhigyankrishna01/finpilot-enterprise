@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     entity_name: str = "Meridian Components Pvt Ltd"
     entity_gstin: str = "29AAGCM4821P1ZW"
 
+    assistant_url: str = ""  # adds a Contracts link to the console
+
     policy_file: str = ""  # empty = the packaged default policy
 
     # LLM is optional. Without a key every agent uses its deterministic path.

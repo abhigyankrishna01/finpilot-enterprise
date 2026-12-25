@@ -144,7 +144,8 @@ def create_app(settings: Settings, platform: Platform | None = None) -> FastAPI:
         assert found is not None
         return {"username": who.username, "name": found.full_name, "role": who.role,
                 "permissions": sorted(ROLES[who.role]), "entity": settings.entity_name,
-                "ai": settings.llm_model if core.services.llm else None}  # fmt: skip
+                "ai": settings.llm_model if core.services.llm else None,
+                "assistant_url": settings.assistant_url or None}  # fmt: skip
 
     @app.get("/api/demo-users")
     def demo_users() -> list[dict[str, str]]:

@@ -4,3 +4,4 @@ var
 .env
 **/__pycache__
 tests
+assistant

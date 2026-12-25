@@ -1,7 +1,6 @@
 name: CI
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -34,6 +33,29 @@ jobs:
         env:
           FINPILOT_TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql+psycopg://postgres:test@localhost:5432/postgres' || '' }}
 
+  assistant:
+    runs-on: ubuntu-latest
+    env:
+      ONNXRUNTIME_NODE_INSTALL: skip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: assistant/*/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: assistant/.model-cache
+          key: minilm-l6-v2-q8
+      - run: npm ci --prefix assistant/api && npm ci --prefix assistant/web
+      - run: npm test --prefix assistant/api
+      - run: npm run build --prefix assistant/web
+      - name: Measure keyword, vector and hybrid search
+        run: npm run eval --prefix assistant/api
+      - run: cat assistant/library/results.json
+      - run: npm run eval:check --prefix assistant/api
+
   stack:
     runs-on: ubuntu-latest
     steps:
@@ -41,5 +63,7 @@ jobs:
       - run: docker compose up --build --detach --wait --wait-timeout 180
       - name: Send an invoice through the running stack
         run: python3 tests/stack_smoke.py
+      - name: Ask the contract assistant a question
+        run: python3 tests/assistant_smoke.py
       - if: failure()
         run: docker compose logs

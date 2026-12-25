@@ -1,0 +1,85 @@
+/* Same ledger palette as the main FinPilot console. The one flourish is the margin rule that
+   marks a cited clause, the way a reader marks a paper contract. */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff; --desk: #eef3ef; --bar: #e4f0e6; --ink: #15241d; --faint: #56685e;
+  --rule: #c9d7cd; --green: #17533c; --on-green: #ffffff; --red: #b0261c; --blue: #2b479c;
+  --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Ubuntu, Cantarell, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17211c; --desk: #0f1713; --bar: #1e2c25; --ink: #e4ede7; --faint: #9bafa3;
+    --rule: #31433a; --green: #8fd0ab; --on-green: #0f1713; --red: #ff9a8d; --blue: #a9bcff;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.55 var(--sans); }
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: 1.5rem; line-height: 1.25; }
+h2 { font-size: 1rem; }
+.muted { color: var(--faint); }
+.small { font-size: 0.9rem; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 12px clamp(16px, 3vw, 36px); background: var(--paper); border-bottom: 1px solid var(--rule); }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; }
+.brand img { width: 26px; height: 26px; }
+.who { margin-left: auto; font-size: 0.93rem; }
+
+button, select, input, textarea { font: inherit; color: var(--ink); }
+button { cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+.tab { border: 0; background: none; padding: 5px 12px; border-radius: 6px; }
+.tab[aria-pressed="true"] { background: var(--bar); font-weight: 650; }
+.main { background: var(--green); color: var(--on-green); border: 0; border-radius: 6px; padding: 9px 22px; font-weight: 650; }
+.link { border: 0; background: none; padding: 0; color: var(--green); text-decoration: underline; text-align: left; }
+select, input, textarea { width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; }
+textarea { resize: vertical; }
+label { font-size: 0.93rem; font-weight: 600; }
+label select, label input { display: block; margin-top: 4px; font-weight: 400; }
+
+.sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; }
+.problem { color: var(--red); margin-top: 14px; }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; padding: 24px clamp(16px, 3vw, 36px); max-width: 1400px; margin: 0 auto; align-items: start; }
+.question textarea { margin: 6px 0 12px; }
+.row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+.examples { display: grid; gap: 10px; margin-top: 24px; justify-items: start; }
+.answer { margin-top: 18px; display: grid; gap: 12px; }
+.statement { font-size: 1.1rem; }
+.answer h2 { margin-top: 8px; }
+.answer ul { padding: 0; list-style: none; display: grid; gap: 8px; }
+.cite { border: 1px solid var(--green); color: var(--green); background: none; border-radius: 5px; padding: 0 8px; font-size: 0.87rem; font-weight: 650; white-space: nowrap; }
+.cite[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
+
+.page { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 28px 0; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; font-family: var(--serif); }
+.page h1 { padding: 0 28px 14px; }
+.page.empty { min-height: 260px; display: grid; place-items: center; color: var(--faint); font-family: var(--sans); text-align: center; padding: 28px; }
+.clause { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 12px 28px 12px 22px; border-left: 6px solid transparent; }
+.clause h3 { font-size: 1rem; }
+.number { color: var(--faint); font-variant-numeric: tabular-nums; }
+.marked { background: var(--bar); border-left-color: var(--green); }
+
+.wide { max-width: 1000px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px); display: grid; gap: 16px; }
+.wide .sheet { padding: 0; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 18px; }
+thead th { font-size: 0.87rem; color: var(--faint); }
+tbody th { font-weight: 600; }
+tbody tr:nth-child(odd) { background: var(--bar); }
+.bar { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+meter { width: 84px; height: 14px; }
+
+.door { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.door .sheet { width: min(440px, 100%); padding: 28px; display: grid; gap: 12px; }
+.door form { display: grid; gap: 12px; }
+.person { display: flex; justify-content: space-between; padding: 9px 14px; background: none; border: 1px solid var(--rule); border-radius: 6px; }
+.person:hover { border-color: var(--green); }
+
+@media (max-width: 820px) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .page { position: static; max-height: 70vh; }
+  .row { grid-template-columns: 1fr 1fr; }
+  .row .main { grid-column: 1 / -1; }
+}

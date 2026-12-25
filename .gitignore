@@ -14,3 +14,5 @@ var/
 htmlcov/
 dist/
 build/
+node_modules/
+.model-cache/

@@ -367,6 +367,7 @@ async function draw() {
       h("div", { class: "brand" }, h("img", { src: "/static/icon.svg", alt: "" }), "FinPilot"),
       PAGES.filter(([, , , permission]) => me.permissions.includes(permission)).map(([key, name]) =>
         h("a", { href: `#/${key}`, "aria-current": page !== "run" && current[0] === key ? "page" : null }, name, key === "decisions" && waiting > 0 && h("span", { class: "count" }, waiting))),
+      me.assistant_url && h("a", { href: me.assistant_url, target: "_blank", rel: "noopener" }, "Contracts"),
       h("div", { class: "who" }, h("b", {}, me.name), h("div", { class: "muted" }, words(me.role)), h("button", { class: "link", onclick: signOut }, "Sign out"))),
     h("main", {}, content.flat(3).filter(Boolean))));
 }

@@ -23,11 +23,23 @@ services:
 
   api:
     <<: *finpilot
-    environment: { <<: *env, FINPILOT_RUN_WORKER: "false" }
+    environment: { <<: *env, FINPILOT_RUN_WORKER: "false", FINPILOT_ASSISTANT_URL: "http://127.0.0.1:3100" }
     ports: ["8000:8000"]
     depends_on: { db: { condition: service_healthy }, sandbox: { condition: service_started } }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 3s
+      retries: 20
+
+  assistant:
+    build: ./assistant
+    environment:
+      FINPILOT_URL: http://api:8000
+      FINPILOT_ANTHROPIC_API_KEY: ${FINPILOT_ANTHROPIC_API_KEY:-}
+    ports: ["3100:3100"]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/healthz').then(r=>r.json()).then(h=>process.exit(h.vectors==='ready'?0:1),()=>process.exit(1))"]
       interval: 3s
       retries: 20
 
